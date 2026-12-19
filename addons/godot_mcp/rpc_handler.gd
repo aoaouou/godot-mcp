@@ -5,6 +5,7 @@ const ScriptEditorClass = preload("res://addons/godot_mcp/editors/script_editor.
 const ProjectEditorClass = preload("res://addons/godot_mcp/editors/project_editor.gd")
 const RuntimeCommandsClass = preload("res://addons/godot_mcp/editors/runtime_commands.gd")
 const InputCommandsClass = preload("res://addons/godot_mcp/editors/input_commands.gd")
+const AssetCommandsClass = preload("res://addons/godot_mcp/editors/asset_commands.gd")
 const Utils = preload("res://addons/godot_mcp/utils.gd")
 
 var scene_editor_inst: SceneEditorClass
@@ -12,6 +13,7 @@ var script_editor_inst: ScriptEditorClass
 var project_editor_inst: ProjectEditorClass
 var runtime_commands: RuntimeCommandsClass
 var input_commands: InputCommandsClass
+var asset_commands: AssetCommandsClass
 
 func _init():
     scene_editor_inst = SceneEditorClass.new()
@@ -19,6 +21,7 @@ func _init():
     project_editor_inst = ProjectEditorClass.new()
     runtime_commands = RuntimeCommandsClass.new()
     input_commands = InputCommandsClass.new()
+    asset_commands = AssetCommandsClass.new()
 
 func handle(message: String) -> String:
     var parsed = JSON.parse_string(message)
@@ -84,6 +87,14 @@ func _route(method: String, params: Dictionary) -> Dictionary:
             return project_editor_inst.get_settings()
         "project.get_info":
             return { "result": Utils.get_engine_info() }
+        "asset.search":
+            return await asset_commands.search_asset(params)
+        "asset.get":
+            return await asset_commands.get_asset(params)
+        "asset.install":
+            return await asset_commands.install_asset(params)
+        "asset.install_local":
+            return await asset_commands.install_local_asset(params)
         "project.uid_to_path":
             return project_editor_inst.uid_to_project_path(params)
         "project.path_to_uid":

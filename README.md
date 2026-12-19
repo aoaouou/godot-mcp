@@ -20,7 +20,7 @@ Godot MCP is a fully open-source MCP server and editor plugin that bridges AI cl
 
 - **56 Built-in Tools**
   - **Project**: File listing, settings, metadata, UID conversion, resource scanning, UID removal
-  - **Asset**: Godot Asset Library search, metadata lookup, and Godot AssetLib install entry
+  - **Asset**: Godot Asset Library search, metadata lookup, download, and real install into the current project
   - **Scene**: Read/parse `.tscn`, create, save, open scenes
   - **Node**: Tree introspection, add/remove/duplicate/move/rename nodes, signal wiring, group management
   - **Script**: Create, read, edit GDScript/C# files
@@ -36,8 +36,14 @@ It mounts this stdio MCP server into DeepSeek Harness via `@deepseek-ai/dsh-mcp-
 Tools are exposed with the `mcp__godot__*` prefix.
 
 Asset downloads and installs use Godot Editor's built-in AssetLib flow.
-The `asset_store_download` and `asset_store_install` tools return metadata and install entry
-information; they intentionally do not bypass Godot's default download manager.
+`asset_store_install` fetches the asset archive, then the Godot addon extracts it with
+Godot's `ZIPReader`, copies either `addons/` or project-root assets into `res://`,
+and rescans the resource filesystem. `asset_store_download` returns metadata and a
+usable download entry for manual Godot AssetLib installation.
+
+Asset search first uses the Godot Asset Library API from the MCP server. Because the
+upstream `filter` parameter is tag-oriented and misses many titles, the server also
+performs a bounded client-side title/author/description scan for keyword queries.
 
 - **CLI + MCP Dual Entry**
   - Use as a traditional **MCP server** with AI clients

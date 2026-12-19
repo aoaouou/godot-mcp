@@ -49,7 +49,7 @@ export function buildToolRegistry(config: Config, bridge: GodotBridge): ToolDefi
           page_length: { type: 'number' },
         },
       },
-      handler: (args: Record<string, unknown>) => assetStoreSearch(args),
+      handler: (args: Record<string, unknown>) => assetStoreSearch(args, bridge),
     },
     {
       name: 'asset_store_get',
@@ -60,29 +60,29 @@ export function buildToolRegistry(config: Config, bridge: GodotBridge): ToolDefi
         properties: { asset_id: { type: ['string', 'number'] } },
         required: ['asset_id'],
       },
-      handler: (args: Record<string, unknown>) => assetStoreGet(args as { asset_id: string | number }),
+      handler: (args: Record<string, unknown>) => assetStoreGet(args as { asset_id: string | number }, bridge),
     },
     {
       name: 'asset_store_download',
       group: 'asset',
-      description: 'Return Godot AssetLib download/install entry for one asset. Downloads use Godot default flow.',
+      description: 'Download and install one Godot Asset Library asset into the current project using Godot ZIP install.',
       inputSchema: {
         type: 'object',
         properties: { asset_id: { type: ['string', 'number'] } },
         required: ['asset_id'],
       },
-      handler: (args: Record<string, unknown>) => assetStoreDownload(args as { asset_id: string | number }),
+      handler: (args: Record<string, unknown>) => assetStoreDownload(args as { asset_id: string | number }, bridge),
     },
     {
       name: 'asset_store_install',
       group: 'asset',
-      description: 'Return Godot AssetLib install entry for one asset. Installation uses Godot default flow.',
+      description: 'Install one Godot Asset Library asset into the current project using Godot default ZIP handling.',
       inputSchema: {
         type: 'object',
         properties: { asset_id: { type: ['string', 'number'] } },
         required: ['asset_id'],
       },
-      handler: (args: Record<string, unknown>) => assetStoreInstall(args as { asset_id: string | number }),
+      handler: (args: Record<string, unknown>) => assetStoreInstall(args as { asset_id: string | number }, bridge),
     },
     {
       name: 'list_project_files',

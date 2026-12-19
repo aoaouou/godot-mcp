@@ -113,7 +113,7 @@ export class GodotBridge {
     this.pending.clear();
   }
 
-  async call(method: string, params: Record<string, unknown>): Promise<unknown> {
+  async call(method: string, params: Record<string, unknown>, timeoutMs = 30000): Promise<unknown> {
     if (!this.isConnected) {
       throw new Error('Godot editor not connected. Please start Godot and enable the Godot MCP plugin.');
     }
@@ -130,7 +130,7 @@ export class GodotBridge {
       const timer = setTimeout(() => {
         this.pending.delete(id);
         reject(new Error(`Request timeout: ${method}`));
-      }, 30000);
+      }, timeoutMs);
 
       this.pending.set(id, { resolve: resolve as (value: unknown) => void, reject, timer });
       try {

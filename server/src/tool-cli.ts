@@ -244,7 +244,7 @@ async function main(): Promise<void> {
   }
 
   // Wait a moment for bridge connection before running online tools
-  await Promise.race([connectPromise, new Promise((r) => setTimeout(r, 500))]);
+  await Promise.race([connectPromise, new Promise((r) => setTimeout(r, 1500))]);
 
   const params = parseCliFlags(args.slice(2));
 
