@@ -1,6 +1,12 @@
 extends RefCounted
 
 const API_ROOT := "https://godotengine.org/asset-library/api"
+const TEXT_EXTENSIONS := [
+    "gd", "tscn", "tres", "godot", "cfg", "import", "md", "txt", "json",
+    "yml", "yaml", "ini", "uid", "shader", "gdshader", "csv", "xml",
+    "html", "htm", "css", "js", "py", "glsl", "frag", "vert", "hlsl",
+    "toml", "license", "bash", "bat", "cmd", "ps1",
+]
 
 func _cleanup_http(http: HTTPRequest) -> void:
     if http == null:
@@ -9,6 +15,17 @@ func _cleanup_http(http: HTTPRequest) -> void:
         http.get_parent().remove_child(http)
     if is_instance_valid(http):
         http.queue_free()
+
+func _is_text_file(file_path: String) -> bool:
+    var name := file_path.get_file().to_lower()
+    if name in ["license", "readme", "credits", "changelog", "authors", "copying", "notice"]:
+        return true
+    var ext := file_path.get_extension().to_lower()
+    return ext in TEXT_EXTENSIONS
+
+func _is_valid_utf8(buffer: PackedByteArray) -> bool:
+    var text := buffer.get_string_from_utf8()
+    return text.to_utf8_buffer() == buffer
 
 func _request_bytes(url: String, download_file: String = "") -> Dictionary:
     var http := HTTPRequest.new()
@@ -175,6 +192,7 @@ func _extract_zip(asset_id: String, zip_path: String, title: String, source: Str
                 root_prefix = candidate
 
     var installed: Array[String] = []
+    var skipped_invalid_utf8: Array[String] = []
     for file_path in entries:
         var target_rel := file_path
         if has_addons:
@@ -199,7 +217,12 @@ func _extract_zip(asset_id: String, zip_path: String, title: String, source: Str
         var file := FileAccess.open(target, FileAccess.WRITE)
         if file == null:
             continue
-        file.store_buffer(zip.read_file(file_path))
+        var buffer := zip.read_file(file_path)
+        if _is_text_file(target_rel) and not _is_valid_utf8(buffer):
+            skipped_invalid_utf8.append(target_rel)
+            file.close()
+            continue
+        file.store_buffer(buffer)
         file.close()
         installed.append(target_rel)
 
@@ -211,6 +234,7 @@ func _extract_zip(asset_id: String, zip_path: String, title: String, source: Str
         "title": title,
         "installed_files": installed,
         "count": installed.size(),
+        "skipped_invalid_utf8": skipped_invalid_utf8,
         "source": source,
         "mode": "addons" if has_addons else "project_root",
     } }
