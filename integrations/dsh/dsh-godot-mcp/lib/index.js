@@ -1,24 +1,22 @@
 import { createRequire } from "node:module";
+import { spawnSync } from "node:child_process";
 import path from "node:path";
 import z from "@deepseek-ai/schemastery";
-import * as mcpClient from "@deepseek-ai/dsh-mcp-client";
+import { defineTool } from "@deepseek-ai/dsh-tools";
 
 /**
- * dsh-godot-mcp: DSH 插件封装。
- *
- * 加载时挂载官方 @deepseek-ai/dsh-mcp-client，指向 @minirui/godot-mcp 的
- * stdio MCP server。Godot 项目侧 addon 启用后，同一 server 会通过 WebSocket
- * 连接 Godot 编辑器；未启用 addon 时仍可使用离线文件/场景读取工具。
+ * dsh-godot-cli: DSH plugin that exposes Godot CLI capabilities directly.
+ * No MCP transport is used. Each registered tool invokes godot-cli.
  */
 
 const require = createRequire(import.meta.url);
 
-function resolveServerEntry() {
+function resolveCliEntry() {
   const candidates = [
-    () => require.resolve("@minirui/godot-mcp/dist/server.js"),
+    () => require.resolve("@minirui/godot-mcp/dist/godot-cli.js"),
     () => {
       const pkg = require.resolve("@minirui/godot-mcp/package.json");
-      return path.join(path.dirname(pkg), "dist", "server.js");
+      return path.join(path.dirname(pkg), "dist", "godot-cli.js");
     },
   ];
   for (const resolve of candidates) {
@@ -28,54 +26,127 @@ function resolveServerEntry() {
       // try next
     }
   }
-  throw new Error("cannot resolve @minirui/godot-mcp/dist/server.js");
+  throw new Error("cannot resolve @minirui/godot-mcp/dist/godot-cli.js");
 }
 
-const SERVER_ENTRY = resolveServerEntry();
+const CLI_ENTRY = resolveCliEntry();
 
-export const name = "godot-mcp";
+export const name = "godot-cli";
 export const inject = ["tools"];
 
 export const Config = z.object({
-  serverName: z.string().pattern(/^[A-Za-z0-9_-]{1,32}$/).default("godot"),
-  nodePath: z.string().min(1).default(process.execPath),
+  toolPrefix: z.string().default("godot_"),
   projectPath: z.string().default(""),
-  env: z.dict(String).default({}),
+  nodePath: z.string().min(1).default(process.execPath),
   toolCallTimeoutMs: z.number().min(1).max(2147483647).default(120000),
-  reconnect: z
-    .object({
-      enabled: z.boolean().default(true),
-      initialDelayMs: z.number().min(1).max(2147483647).default(1000),
-      maxDelayMs: z.number().min(1).max(2147483647).default(30000),
-      maxAttempts: z.number().step(1).min(1).max(Number.MAX_SAFE_INTEGER).default(10),
-    })
-    .default({ enabled: true, initialDelayMs: 1000, maxDelayMs: 30000, maxAttempts: 10 }),
 });
 
-export async function apply(ctx, config = {}) {
-  const env = { ...(config.env ?? {}) };
-  if (process.versions.electron !== undefined) {
-    env.ELECTRON_RUN_AS_NODE = "1";
+function runCli(args, timeoutMs) {
+  const result = spawnSync(process.execPath, [CLI_ENTRY, ...args], {
+    encoding: "utf8",
+    windowsHide: true,
+    timeout: timeoutMs,
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  if (result.error) throw result.error;
+  if (result.status !== 0) {
+    throw new Error(String(result.stderr || result.stdout || `godot-cli exited with ${result.status}`).trim());
   }
-  if (config.projectPath) {
-    env.GODOT_MCP_PROJECT_PATH = config.projectPath;
+  const stdout = String(result.stdout ?? "").trim();
+  if (!stdout) return null;
+  try {
+    return JSON.parse(stdout);
+  } catch {
+    return stdout;
+  }
+}
+
+function scalarSchema(node) {
+  const out = {};
+  if (node.description) out.description = String(node.description);
+  if (node.title) out.title = String(node.title);
+  return out;
+}
+
+function convertSchemaNode(node) {
+  if (!node || typeof node !== "object") return { type: "json" };
+  const meta = scalarSchema(node);
+
+  if (Array.isArray(node.oneOf) && node.oneOf.length > 0) {
+    const branches = node.oneOf.filter(Boolean).map(convertSchemaNode);
+    if (branches.length === 1) return { ...branches[0], ...meta };
+    return { oneOf: branches, ...meta };
   }
 
-  ctx.plugin(mcpClient, {
-    transport: "stdio",
-    serverName: config.serverName ?? "godot",
-    command: config.nodePath ?? process.execPath,
-    args: [SERVER_ENTRY],
-    env,
-    cwd: "",
-    toolCallTimeoutMs: config.toolCallTimeoutMs ?? 120000,
-    failOnStartupError: false,
-    reconnect: {
-      enabled: true,
-      initialDelayMs: 1000,
-      maxDelayMs: 30000,
-      maxAttempts: 10,
-      ...(config.reconnect ?? {}),
-    },
-  });
+  const types = Array.isArray(node.type) ? node.type : node.type ? [node.type] : [];
+  if (types.length > 1) {
+    const branches = types.map((type) => convertSchemaNode({ ...node, type }));
+    return { oneOf: branches, ...meta };
+  }
+
+  const type = types[0];
+  if (type === "object" || node.properties) {
+    return {
+      type: "object",
+      additionalProperties: node.additionalProperties !== false,
+      properties: convertParameters(node.properties || {}),
+      ...meta,
+    };
+  }
+  if (type === "array") {
+    return {
+      type: "array",
+      ...(node.items ? { items: convertSchemaNode(node.items) } : {}),
+      ...meta,
+    };
+  }
+  if (["string", "number", "integer", "boolean", "null"].includes(type)) {
+    return {
+      type,
+      ...(Array.isArray(node.enum) ? { enum: node.enum } : {}),
+      ...(node.const !== undefined ? { const: node.const } : {}),
+      ...meta,
+    };
+  }
+  return { type: "json", ...meta };
+}
+
+function convertParameters(schema) {
+  const properties = schema && typeof schema === "object" && schema.properties ? schema.properties : {};
+  const required = new Set(Array.isArray(schema?.required) ? schema.required : []);
+  const out = {};
+  for (const [key, node] of Object.entries(properties)) {
+    out[key] = {
+      ...convertSchemaNode(node),
+      ...(required.has(key) ? { required: true } : {}),
+    };
+  }
+  return out;
+}
+
+export async function apply(ctx, config = {}) {
+  const projectPath = config.projectPath ?? "";
+  const timeoutMs = config.toolCallTimeoutMs ?? 120000;
+  const prefix = config.toolPrefix ?? "godot_";
+  const baseArgs = projectPath ? ["--project", projectPath] : [];
+
+  const definitions = runCli([...baseArgs, "tools", "--json"], timeoutMs);
+  if (!Array.isArray(definitions)) throw new Error("godot-cli tools --json did not return an array");
+
+  for (const tool of definitions) {
+    const toolName = `${prefix}${tool.name}`;
+    ctx.tools.register(defineTool({
+      name: toolName,
+      description: String(tool.description || tool.name),
+      parameters: convertParameters(tool.inputSchema || {}),
+      output: {
+        schema: { type: "json" },
+        render: (_args, value) => [{ type: "text", text: JSON.stringify(value, null, 2) }],
+      },
+      timeoutMs,
+      async execute(args) {
+        return runCli([...baseArgs, "--tool", String(tool.name), "--args", JSON.stringify(args ?? {})], timeoutMs);
+      },
+    }));
+  }
 }

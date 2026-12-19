@@ -32,8 +32,20 @@ Godot MCP is a fully open-source MCP server and editor plugin that bridges AI cl
 ### DSH Integration
 
 This fork includes a DSH wrapper under `integrations/dsh/dsh-godot-mcp`.
-It mounts this stdio MCP server into DeepSeek Harness via `@deepseek-ai/dsh-mcp-client`.
-Tools are exposed with the `mcp__godot__*` prefix.
+It now invokes `godot-cli` and registers the capabilities as native DSH tools via
+`@deepseek-ai/dsh-tools`. No MCP transport is used by the DSH wrapper. Tools are
+exposed with the `godot_*` prefix.
+
+### CLI-first usage
+
+```bash
+godot-cli --project <path> project info
+godot-cli --project <path> asset search --query Kenney
+godot-cli --project <path> --tool asset_store_get --args '{"asset_id":1858}'
+godot-cli --project <path> tools --json
+```
+
+`godot-cli` supports grouped commands, direct tool invocation with `--tool`, and JSON output.
 
 Asset downloads and installs use Godot Editor's built-in AssetLib flow.
 `asset_store_install` fetches the asset archive, then the Godot addon extracts it with
