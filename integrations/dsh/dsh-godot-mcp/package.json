@@ -1,0 +1,34 @@
+{
+  "name": "dsh-godot-mcp",
+  "version": "1.0.1",
+  "description": "DeepSeek Harness 插件：通过官方 dsh-mcp-client 接入 Godot MCP，提供 CLI/MCP 桥接。",
+  "main": "lib/index.js",
+  "type": "module",
+  "license": "MIT",
+  "packageManager": "pnpm@11.28.5",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "dependencies": {
+    "@minirui/godot-mcp": "1.0.1",
+    "@modelcontextprotocol/sdk": "1.32.2"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-mcp-client": "*",
+    "@deepseek-ai/schemastery": "*"
+  },
+  "files": [
+    "lib",
+    "scripts",
+    "cordis.patch.yml",
+    "README.md"
+  ]
+}

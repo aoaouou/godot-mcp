@@ -21,6 +21,7 @@ import {
   simulateKey, simulateMouseClick, simulateMouseMove, simulateAction,
   simulateSequence, getInputActions, setInputAction
 } from './input.js';
+import { assetStoreSearch, assetStoreGet, assetStoreDownload, assetStoreInstall } from './assetlib.js';
 
 export interface ToolDefinition {
   name: string;
@@ -34,6 +35,55 @@ export function buildToolRegistry(config: Config, bridge: GodotBridge): ToolDefi
   const projectRoot = config.project_path;
 
   const tools: ToolDefinition[] = [
+    {
+      name: 'asset_store_search',
+      group: 'asset',
+      description: 'Search the Godot Asset Library (resource store) for assets.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          query: { type: 'string' },
+          type: { type: 'string' },
+          category: { type: ['string', 'number'] },
+          page: { type: 'number' },
+          page_length: { type: 'number' },
+        },
+      },
+      handler: (args: Record<string, unknown>) => assetStoreSearch(args),
+    },
+    {
+      name: 'asset_store_get',
+      group: 'asset',
+      description: 'Get full metadata for one Godot Asset Library asset.',
+      inputSchema: {
+        type: 'object',
+        properties: { asset_id: { type: ['string', 'number'] } },
+        required: ['asset_id'],
+      },
+      handler: (args: Record<string, unknown>) => assetStoreGet(args as { asset_id: string | number }),
+    },
+    {
+      name: 'asset_store_download',
+      group: 'asset',
+      description: 'Return Godot AssetLib download/install entry for one asset. Downloads use Godot default flow.',
+      inputSchema: {
+        type: 'object',
+        properties: { asset_id: { type: ['string', 'number'] } },
+        required: ['asset_id'],
+      },
+      handler: (args: Record<string, unknown>) => assetStoreDownload(args as { asset_id: string | number }),
+    },
+    {
+      name: 'asset_store_install',
+      group: 'asset',
+      description: 'Return Godot AssetLib install entry for one asset. Installation uses Godot default flow.',
+      inputSchema: {
+        type: 'object',
+        properties: { asset_id: { type: ['string', 'number'] } },
+        required: ['asset_id'],
+      },
+      handler: (args: Record<string, unknown>) => assetStoreInstall(args as { asset_id: string | number }),
+    },
     {
       name: 'list_project_files',
       group: 'project',

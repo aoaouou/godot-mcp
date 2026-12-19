@@ -1,0 +1,9 @@
+# dsh-godot-mcp bundle: registers the Godot MCP bridge plugin.
+# Applied when a profile lists this bundle. Loads lib/index.js, which mounts
+# @deepseek-ai/dsh-mcp-client against @minirui/godot-mcp (stdio).
+- insert:
+    - id: godot-mcp
+      name: dsh-godot-mcp
+      config:
+        serverName: godot
+        projectPath: "D:/Games/Godot"

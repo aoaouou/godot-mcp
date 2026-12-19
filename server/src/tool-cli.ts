@@ -5,6 +5,10 @@ import { GodotBridge } from './godot-bridge.js';
 import { buildToolRegistry, getToolGroups, type ToolDefinition } from './tools/index.js';
 
 export const COMMAND_MAP: Record<string, string> = {
+  'asset search': 'asset_store_search',
+  'asset get': 'asset_store_get',
+  'asset download': 'asset_store_download',
+  'asset install': 'asset_store_install',
   'project list-files': 'list_project_files',
   'project settings': 'read_project_settings',
   'project info': 'get_project_info',
