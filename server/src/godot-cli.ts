@@ -42,6 +42,22 @@ function printJson(value: unknown): void {
   console.log(JSON.stringify(value, null, 2));
 }
 
+function disconnectBridges(bridge: GodotBridge): void {
+  (bridge as GodotBridge & { __gameBridge?: GodotBridge }).__gameBridge?.disconnect();
+  bridge.disconnect();
+}
+
+function finish(bridge: GodotBridge): void {
+  disconnectBridges(bridge);
+}
+
+async function waitForBridge(bridge: GodotBridge, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  while (!bridge.isConnected && Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+}
+
 function printHelp(tools: ToolDefinition[]): void {
   const groups = getToolGroups(tools);
   console.log('godot-cli [--project PATH] [--port PORT] <command> [options]');
@@ -76,8 +92,12 @@ function printToolHelp(tool: ToolDefinition | undefined): void {
   console.log(JSON.stringify(tool.inputSchema, null, 2));
 }
 
-async function executeTool(tool: ToolDefinition | undefined, params: Record<string, unknown>): Promise<unknown> {
+async function executeTool(bridge: GodotBridge, tool: ToolDefinition | undefined, params: Record<string, unknown>): Promise<unknown> {
   if (!tool) throw new Error('Unknown tool');
+  if (tool.name.startsWith('game_') || tool.group === 'game' || tool.group === 'input') {
+    const gameBridge = (bridge as GodotBridge & { __gameBridge?: GodotBridge }).__gameBridge;
+    if (gameBridge) await waitForBridge(gameBridge, 5000);
+  }
   // Tool handlers log [MCP] lines to stdout; keep stdout pure JSON for CLI consumers.
   const originalLog = console.log;
   console.log = (...args: unknown[]) => {
@@ -101,10 +121,12 @@ async function main(): Promise<void> {
   const tools = buildToolRegistry(config, bridge);
   const args = globalArgs.rest;
 
-  await Promise.race([connectPromise, new Promise((resolve) => setTimeout(resolve, 1500))]);
+  await Promise.race([connectPromise, new Promise((resolve) => setTimeout(resolve, 5000))]);
+  await waitForBridge(bridge, 5000);
 
   if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
     printHelp(tools);
+    finish(bridge);
     return;
   }
 
@@ -120,16 +142,19 @@ async function main(): Promise<void> {
     }));
     if (json) printJson(list);
     else list.forEach((t) => console.log(`${t.group.padEnd(10)} ${t.name.padEnd(28)} ${t.description}`));
+    finish(bridge);
     return;
   }
 
   if (first === 'groups') {
     printJson(getToolGroups(tools));
+    finish(bridge);
     return;
   }
 
   if (first === 'help') {
     printToolHelp(tools.find((t) => t.name === args[1]));
+    finish(bridge);
     return;
   }
 
@@ -142,7 +167,8 @@ async function main(): Promise<void> {
     } else {
       params = parseCliFlags(args.slice(2));
     }
-    printJson(await executeTool(tools.find((t) => t.name === toolName), params));
+    printJson(await executeTool(bridge, tools.find((t) => t.name === toolName), params));
+    finish(bridge);
     return;
   }
 
@@ -150,6 +176,7 @@ async function main(): Promise<void> {
     console.error(`Missing command for group: ${first}`);
     console.error('Run: godot-cli help for available commands');
     process.exitCode = 1;
+    finish(bridge);
     return;
   }
 
@@ -159,15 +186,18 @@ async function main(): Promise<void> {
   if (!tool) {
     console.error(`Unknown command: ${first} ${command}`);
     process.exitCode = 1;
+    finish(bridge);
     return;
   }
 
   if (args.slice(2).some((a) => a === '--help' || a === '-h')) {
     printToolHelp(tool);
+    finish(bridge);
     return;
   }
 
-  printJson(await executeTool(tool, parseCliFlags(args.slice(2))));
+  printJson(await executeTool(bridge, tool, parseCliFlags(args.slice(2))));
+  finish(bridge);
 }
 
 if (import.meta.url.startsWith('file:') && process.argv[1] === fileURLToPath(import.meta.url)) {

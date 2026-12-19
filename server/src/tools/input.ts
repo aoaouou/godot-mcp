@@ -22,7 +22,7 @@ export interface SimulateKeyResult {
 
 export async function simulateKey(args: SimulateKeyArgs, bridge: GodotBridge): Promise<SimulateKeyResult> {
   if (!bridge.isConnected) {
-    return { success: false, message: 'simulate_key requires Godot editor to be running with the Godot MCP plugin enabled.' };
+    throw new Error('simulate_key requires Godot editor to be running with the Godot MCP plugin enabled.');
   }
   await bridge.call('input.simulate_key', {
     keycode: args.keycode,
@@ -49,7 +49,7 @@ export interface SimulateMouseClickResult {
 
 export async function simulateMouseClick(args: SimulateMouseClickArgs, bridge: GodotBridge): Promise<SimulateMouseClickResult> {
   if (!bridge.isConnected) {
-    return { success: false, message: 'simulate_mouse_click requires Godot editor to be running with the Godot MCP plugin enabled.' };
+    throw new Error('simulate_mouse_click requires Godot editor to be running with the Godot MCP plugin enabled.');
   }
   await bridge.call('input.simulate_mouse_click', {
     position: args.position,
@@ -74,7 +74,7 @@ export interface SimulateMouseMoveResult {
 
 export async function simulateMouseMove(args: SimulateMouseMoveArgs, bridge: GodotBridge): Promise<SimulateMouseMoveResult> {
   if (!bridge.isConnected) {
-    return { success: false, message: 'simulate_mouse_move requires Godot editor to be running with the Godot MCP plugin enabled.' };
+    throw new Error('simulate_mouse_move requires Godot editor to be running with the Godot MCP plugin enabled.');
   }
   await bridge.call('input.simulate_mouse_move', {
     position: args.position,
@@ -98,7 +98,7 @@ export interface SimulateActionResult {
 
 export async function simulateAction(args: SimulateActionArgs, bridge: GodotBridge): Promise<SimulateActionResult> {
   if (!bridge.isConnected) {
-    return { success: false, message: 'simulate_action requires Godot editor to be running with the Godot MCP plugin enabled.' };
+    throw new Error('simulate_action requires Godot editor to be running with the Godot MCP plugin enabled.');
   }
   await bridge.call('input.simulate_action', {
     action: args.action,
@@ -122,7 +122,7 @@ export interface SimulateSequenceResult {
 
 export async function simulateSequence(args: SimulateSequenceArgs, bridge: GodotBridge): Promise<SimulateSequenceResult> {
   if (!bridge.isConnected) {
-    return { success: false, message: 'simulate_sequence requires Godot editor to be running with the Godot MCP plugin enabled.' };
+    throw new Error('simulate_sequence requires Godot editor to be running with the Godot MCP plugin enabled.');
   }
   await bridge.call('input.simulate_sequence', {
     events: args.events,
@@ -166,7 +166,7 @@ export interface SetInputActionResult {
 
 export async function setInputAction(args: SetInputActionArgs, bridge: GodotBridge): Promise<SetInputActionResult> {
   if (!bridge.isConnected) {
-    return { success: false, message: 'set_input_action requires Godot editor to be running with the Godot MCP plugin enabled.' };
+    throw new Error('set_input_action requires Godot editor to be running with the Godot MCP plugin enabled.');
   }
   await bridge.call('input.set_input_action', {
     action: args.action,

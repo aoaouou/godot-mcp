@@ -72,9 +72,10 @@ export class GodotBridge {
         });
 
         ws.on('error', (err) => {
-          if (!this.isConnected) {
-            reject(err);
+          if (this.ws === ws) {
+            this.ws = null;
           }
+          resolve();
         });
       } catch (err) {
         reject(err);
@@ -83,6 +84,10 @@ export class GodotBridge {
 
     await this.connectingPromise;
     this.connectingPromise = null;
+    if (!this.isConnected) {
+      this.scheduleReconnect();
+      return;
+    }
 
     // Do handshake after connection is established
     try {
@@ -104,7 +109,11 @@ export class GodotBridge {
     this.ws = null;
     this.connectingPromise = null;
     if (ws) {
-      ws.terminate();
+      if (ws.readyState === WebSocket.OPEN) {
+        ws.close();
+      } else {
+        ws.terminate();
+      }
     }
     for (const pending of this.pending.values()) {
       clearTimeout(pending.timer);

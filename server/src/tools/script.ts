@@ -96,7 +96,11 @@ export function editScript(args: EditScriptArgs, projectRoot: string): EditScrip
   if (args.start_line !== undefined && args.end_line !== undefined) {
     const start = Math.max(0, args.start_line - 1);
     const end = Math.min(lines.length, args.end_line);
-    const newLines = unescapedReplacement.split('\n');
+    const baseIndent = lines[start]?.match(/^\s*/)?.[0] ?? '';
+    const newLines = unescapedReplacement.split('\n').map((line) => {
+      if (!baseIndent || line.trim() === '' || /^\s/.test(line)) return line;
+      return `${baseIndent}${line}`;
+    });
     lines.splice(start, end - start, ...newLines);
   } else {
     lines.length = 0;

@@ -27,7 +27,7 @@ export type GetGameSceneTreeResult = GetGameSceneTreeSuccess | OfflineResult;
 
 export async function getGameSceneTree(args: GetGameSceneTreeArgs, _projectRoot: string, bridge: GodotBridge): Promise<GetGameSceneTreeResult> {
   if (!bridge.isConnected) {
-    return { offline: true, message: 'get_game_scene_tree requires Godot editor to be running with the Godot MCP plugin enabled.' };
+    throw new Error('get_game_scene_tree requires Godot editor to be running with the Godot MCP plugin enabled.');
   }
   return await bridge.call('game.get_tree', { max_depth: args.max_depth }) as GetGameSceneTreeSuccess;
 }
@@ -48,7 +48,7 @@ export type GetGameNodePropertiesResult = GetGameNodePropertiesSuccess | Offline
 
 export async function getGameNodeProperties(args: GetGameNodePropertiesArgs, _projectRoot: string, bridge: GodotBridge): Promise<GetGameNodePropertiesResult> {
   if (!bridge.isConnected) {
-    return { offline: true, message: 'get_game_node_properties requires Godot editor to be running with the Godot MCP plugin enabled.' };
+    throw new Error('get_game_node_properties requires Godot editor to be running with the Godot MCP plugin enabled.');
   }
   return await bridge.call('game.get_node_properties', { node_path: args.node_path }) as GetGameNodePropertiesSuccess;
 }
@@ -70,7 +70,7 @@ export type SetGameNodePropertyResult = SetGameNodePropertySuccess | OfflineResu
 
 export async function setGameNodeProperty(args: SetGameNodePropertyArgs, _projectRoot: string, bridge: GodotBridge): Promise<SetGameNodePropertyResult> {
   if (!bridge.isConnected) {
-    return { offline: true, message: 'set_game_node_property requires Godot editor to be running with the Godot MCP plugin enabled.' };
+    throw new Error('set_game_node_property requires Godot editor to be running with the Godot MCP plugin enabled.');
   }
   return await bridge.call('game.set_node_property', { node_path: args.node_path, property: args.property, value: args.value }) as SetGameNodePropertySuccess;
 }
@@ -88,7 +88,7 @@ export type ExecuteGameScriptResult = ExecuteGameScriptSuccess | OfflineResult;
 
 export async function executeGameScript(args: ExecuteGameScriptArgs, _projectRoot: string, bridge: GodotBridge): Promise<ExecuteGameScriptResult> {
   if (!bridge.isConnected) {
-    return { offline: true, message: 'execute_game_script requires Godot editor to be running with the Godot MCP plugin enabled.' };
+    throw new Error('execute_game_script requires Godot editor to be running with the Godot MCP plugin enabled.');
   }
   return await bridge.call('game.execute_script', { code: args.code }) as ExecuteGameScriptSuccess;
 }
@@ -112,7 +112,7 @@ export type FindNodesByScriptResult = FindNodesByScriptSuccess | OfflineResult;
 
 export async function findNodesByScript(args: FindNodesByScriptArgs, _projectRoot: string, bridge: GodotBridge): Promise<FindNodesByScriptResult> {
   if (!bridge.isConnected) {
-    return { offline: true, message: 'find_nodes_by_script requires Godot editor to be running with the Godot MCP plugin enabled.' };
+    throw new Error('find_nodes_by_script requires Godot editor to be running with the Godot MCP plugin enabled.');
   }
   return await bridge.call('game.find_nodes_by_script', { script_path: args.script_path }) as FindNodesByScriptSuccess;
 }
@@ -131,7 +131,7 @@ export type GetAutoloadResult = GetAutoloadSuccess | OfflineResult;
 
 export async function getAutoload(args: GetAutoloadArgs, _projectRoot: string, bridge: GodotBridge): Promise<GetAutoloadResult> {
   if (!bridge.isConnected) {
-    return { offline: true, message: 'get_autoload requires Godot editor to be running with the Godot MCP plugin enabled.' };
+    throw new Error('get_autoload requires Godot editor to be running with the Godot MCP plugin enabled.');
   }
   return await bridge.call('game.get_autoload', { name: args.name }) as GetAutoloadSuccess;
 }
@@ -155,7 +155,7 @@ export type BatchGetPropertiesResult = BatchGetPropertiesSuccess | OfflineResult
 
 export async function batchGetProperties(args: BatchGetPropertiesArgs, _projectRoot: string, bridge: GodotBridge): Promise<BatchGetPropertiesResult> {
   if (!bridge.isConnected) {
-    return { offline: true, message: 'batch_get_properties requires Godot editor to be running with the Godot MCP plugin enabled.' };
+    throw new Error('batch_get_properties requires Godot editor to be running with the Godot MCP plugin enabled.');
   }
   return await bridge.call('game.batch_get_properties', { node_paths: args.node_paths }) as BatchGetPropertiesSuccess;
 }
@@ -181,7 +181,7 @@ export type FindUiElementsResult = FindUiElementsSuccess | OfflineResult;
 
 export async function findUiElements(args: FindUiElementsArgs, _projectRoot: string, bridge: GodotBridge): Promise<FindUiElementsResult> {
   if (!bridge.isConnected) {
-    return { offline: true, message: 'find_ui_elements requires Godot editor to be running with the Godot MCP plugin enabled.' };
+    throw new Error('find_ui_elements requires Godot editor to be running with the Godot MCP plugin enabled.');
   }
   return await bridge.call('game.find_ui_elements', { type: args.type, text: args.text }) as FindUiElementsSuccess;
 }
@@ -200,7 +200,7 @@ export type ClickButtonByTextResult = ClickButtonByTextSuccess | OfflineResult;
 
 export async function clickButtonByText(args: ClickButtonByTextArgs, _projectRoot: string, bridge: GodotBridge): Promise<ClickButtonByTextResult> {
   if (!bridge.isConnected) {
-    return { offline: true, message: 'click_button_by_text requires Godot editor to be running with the Godot MCP plugin enabled.' };
+    throw new Error('click_button_by_text requires Godot editor to be running with the Godot MCP plugin enabled.');
   }
   return await bridge.call('game.click_button_by_text', { text: args.text }) as ClickButtonByTextSuccess;
 }
@@ -220,7 +220,7 @@ export type WaitForNodeResult = WaitForNodeSuccess | OfflineResult;
 
 export async function waitForNode(args: WaitForNodeArgs, _projectRoot: string, bridge: GodotBridge): Promise<WaitForNodeResult> {
   if (!bridge.isConnected) {
-    return { offline: true, message: 'wait_for_node requires Godot editor to be running with the Godot MCP plugin enabled.' };
+    throw new Error('wait_for_node requires Godot editor to be running with the Godot MCP plugin enabled.');
   }
   return await bridge.call('game.wait_for_node', { node_path: args.node_path, timeout_ms: args.timeout_ms }) as WaitForNodeSuccess;
 }
@@ -246,7 +246,7 @@ export type FindNearbyNodesResult = FindNearbyNodesSuccess | OfflineResult;
 
 export async function findNearbyNodes(args: FindNearbyNodesArgs, _projectRoot: string, bridge: GodotBridge): Promise<FindNearbyNodesResult> {
   if (!bridge.isConnected) {
-    return { offline: true, message: 'find_nearby_nodes requires Godot editor to be running with the Godot MCP plugin enabled.' };
+    throw new Error('find_nearby_nodes requires Godot editor to be running with the Godot MCP plugin enabled.');
   }
   return await bridge.call('game.find_nearby_nodes', { node_path: args.node_path, distance: args.distance }) as FindNearbyNodesSuccess;
 }
@@ -266,7 +266,7 @@ export type NavigateToResult = NavigateToSuccess | OfflineResult;
 
 export async function navigateTo(args: NavigateToArgs, _projectRoot: string, bridge: GodotBridge): Promise<NavigateToResult> {
   if (!bridge.isConnected) {
-    return { offline: true, message: 'navigate_to requires Godot editor to be running with the Godot MCP plugin enabled.' };
+    throw new Error('navigate_to requires Godot editor to be running with the Godot MCP plugin enabled.');
   }
   return await bridge.call('game.navigate_to', { node_path: args.node_path, target: args.target }) as NavigateToSuccess;
 }
@@ -286,7 +286,7 @@ export type GetGameNodePropertyResult = GetGameNodePropertySuccess | OfflineResu
 
 export async function getGameNodeProperty(args: GetGameNodePropertyArgs, _projectRoot: string, bridge: GodotBridge): Promise<GetGameNodePropertyResult> {
   if (!bridge.isConnected) {
-    return { offline: true, message: 'get_game_node_property requires Godot editor to be running with the Godot MCP plugin enabled.' };
+    throw new Error('get_game_node_property requires Godot editor to be running with the Godot MCP plugin enabled.');
   }
   return await bridge.call('game.get_game_node_property', { node_path: args.node_path, property: args.property }) as GetGameNodePropertySuccess;
 }
@@ -306,7 +306,7 @@ export type CaptureFramesResult = CaptureFramesSuccess | OfflineResult;
 
 export async function captureFrames(args: CaptureFramesArgs, _projectRoot: string, bridge: GodotBridge): Promise<CaptureFramesResult> {
   if (!bridge.isConnected) {
-    return { offline: true, message: 'capture_frames requires Godot editor to be running with the Godot MCP plugin enabled.' };
+    throw new Error('capture_frames requires Godot editor to be running with the Godot MCP plugin enabled.');
   }
   return await bridge.call('game.capture_frames', { count: args.count }) as CaptureFramesSuccess;
 }
@@ -326,7 +326,7 @@ export type MonitorPropertiesResult = MonitorPropertiesSuccess | OfflineResult;
 
 export async function monitorProperties(args: MonitorPropertiesArgs, _projectRoot: string, bridge: GodotBridge): Promise<MonitorPropertiesResult> {
   if (!bridge.isConnected) {
-    return { offline: true, message: 'monitor_properties requires Godot editor to be running with the Godot MCP plugin enabled.' };
+    throw new Error('monitor_properties requires Godot editor to be running with the Godot MCP plugin enabled.');
   }
   return await bridge.call('game.monitor_properties', { node_path: args.node_path, properties: args.properties }) as MonitorPropertiesSuccess;
 }
@@ -342,7 +342,7 @@ export type StartRecordingResult = StartRecordingSuccess | OfflineResult;
 
 export async function startRecording(_args: StartRecordingArgs, _projectRoot: string, bridge: GodotBridge): Promise<StartRecordingResult> {
   if (!bridge.isConnected) {
-    return { offline: true, message: 'start_recording requires Godot editor to be running with the Godot MCP plugin enabled.' };
+    throw new Error('start_recording requires Godot editor to be running with the Godot MCP plugin enabled.');
   }
   return await bridge.call('game.start_recording', {}) as StartRecordingSuccess;
 }
@@ -359,7 +359,7 @@ export type StopRecordingResult = StopRecordingSuccess | OfflineResult;
 
 export async function stopRecording(_args: StopRecordingArgs, _projectRoot: string, bridge: GodotBridge): Promise<StopRecordingResult> {
   if (!bridge.isConnected) {
-    return { offline: true, message: 'stop_recording requires Godot editor to be running with the Godot MCP plugin enabled.' };
+    throw new Error('stop_recording requires Godot editor to be running with the Godot MCP plugin enabled.');
   }
   return await bridge.call('game.stop_recording', {}) as StopRecordingSuccess;
 }
@@ -378,7 +378,7 @@ export type ReplayRecordingResult = ReplayRecordingSuccess | OfflineResult;
 
 export async function replayRecording(args: ReplayRecordingArgs, _projectRoot: string, bridge: GodotBridge): Promise<ReplayRecordingResult> {
   if (!bridge.isConnected) {
-    return { offline: true, message: 'replay_recording requires Godot editor to be running with the Godot MCP plugin enabled.' };
+    throw new Error('replay_recording requires Godot editor to be running with the Godot MCP plugin enabled.');
   }
   return await bridge.call('game.replay_recording', { data: args.data }) as ReplayRecordingSuccess;
 }

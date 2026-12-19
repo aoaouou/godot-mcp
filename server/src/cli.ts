@@ -1,4 +1,4 @@
-import type { RunMode } from './config.js';
+﻿import type { RunMode } from './config.js';
 
 export interface CliArgs {
   mode?: RunMode;

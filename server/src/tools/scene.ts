@@ -50,14 +50,14 @@ export function readScene(args: ReadSceneArgs, projectRoot: string): ReadSceneRe
       // Root node (no parent attribute)
       rootNodes.push(result);
     } else if (node.parent === '.') {
-      // Child of root — add to the first root node found
+      // Child of root 鈥?add to the first root node found
       if (rootNodes.length > 0) {
         rootNodes[rootNodes.length - 1].children.push(result);
       } else {
         rootNodes.push(result);
       }
     } else {
-      // Named parent — find and attach
+      // Named parent 鈥?find and attach
       const parentPath = paths.find((p) => p.endsWith(`/${node.parent}`));
       if (parentPath) {
         const parent = nodeMap.get(parentPath);
@@ -110,7 +110,7 @@ export interface SaveSceneResult {
 
 export async function saveScene(args: SaveSceneArgs, projectRoot: string, bridge: GodotBridge): Promise<SaveSceneResult> {
   if (!bridge.isConnected) {
-    return { saved: false, offline: true, message: 'save_scene requires Godot editor to be running with the Godot MCP plugin enabled.' };
+    throw new Error('save_scene requires Godot editor to be running with the Godot MCP plugin enabled.');
   }
   await bridge.call('scene.open', { scene_path: args.scene_path } as Record<string, unknown>);
   await bridge.call('scene.save', { scene_path: args.scene_path } as Record<string, unknown>);
@@ -128,7 +128,7 @@ export interface OpenSceneResult {
 
 export function openScene(args: OpenSceneArgs, projectRoot: string, bridge: GodotBridge): OpenSceneResult {
   if (!bridge.isConnected) {
-    return { opened: false, message: 'open_scene requires Godot editor to be running with the Godot MCP plugin enabled.' };
+    throw new Error('open_scene requires Godot editor to be running with the Godot MCP plugin enabled.');
   }
   bridge.call('scene.open', { scene_path: args.scene_path } as Record<string, unknown>);
   return { opened: true, message: 'Scene opened in Godot editor.' };

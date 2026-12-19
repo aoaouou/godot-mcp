@@ -178,12 +178,16 @@ func find_nodes_by_script(params: Dictionary) -> Dictionary:
 
 	var result = []
 	var root = main_loop.root
-	_find_nodes_with_script_recursive(root, script, result, "")
+	var target_path = script.resource_path
+	_find_nodes_with_script_recursive(root, target_path, result, "", 0, 5)
 
 	return { "result": { "nodes": result } }
 
-func _find_nodes_with_script_recursive(node: Node, target_script: Script, out: Array, path: String) -> void:
-	if node.get_script() == target_script:
+func _find_nodes_with_script_recursive(node: Node, target_path: String, out: Array, path: String, depth: int, max_depth: int) -> void:
+	if depth > max_depth:
+		return
+	var node_script = node.get_script()
+	if node_script != null and node_script.resource_path == target_path:
 		var node_path = path + "/" + node.name if path != "" else "/" + node.name
 		out.append({
 			"name": node.name,
@@ -193,7 +197,7 @@ func _find_nodes_with_script_recursive(node: Node, target_script: Script, out: A
 
 	for child in node.get_children():
 		var child_path = path + "/" + child.name if path != "" else "/" + child.name
-		_find_nodes_with_script_recursive(child, target_script, out, child_path)
+		_find_nodes_with_script_recursive(child, target_path, out, child_path, depth + 1, max_depth)
 
 func get_autoload(params: Dictionary) -> Dictionary:
 	print("[MCP] game.get_autoload: name=%s" % params.get("name", ""))
@@ -376,14 +380,25 @@ func navigate_to(params: Dictionary) -> Dictionary:
 	if agent == null:
 		return { "error": { "code": ERR_NODE_NOT_FOUND, "message": "Navigation agent not found: %s" % agent_path } }
 
-	if not agent.has("target_position"):
+	var has_target_position = false
+	for prop in agent.get_property_list():
+		if prop.name == "target_position":
+			has_target_position = true
+			break
+	if not has_target_position:
 		return { "error": { "code": ERR_NOT_NAVIGATION_AGENT, "message": "Node is not a NavigationAgent" } }
 
 	var parts = target_pos_str.strip_edges().split(",")
-	if parts.size() != 3:
-		return { "error": { "code": ERR_INVALID_TARGET_FORMAT, "message": "Invalid target_position format, expected 'x,y,z'" } }
-
-	var target = Vector3(float(parts[0]), float(parts[1]), float(parts[2]))
+	var current_target = agent.get("target_position")
+	var target
+	if current_target is Vector2:
+		if parts.size() != 2:
+			return { "error": { "code": ERR_INVALID_TARGET_FORMAT, "message": "Invalid target_position format, expected 'x,y' for NavigationAgent2D" } }
+		target = Vector2(float(parts[0]), float(parts[1]))
+	else:
+		if parts.size() != 3:
+			return { "error": { "code": ERR_INVALID_TARGET_FORMAT, "message": "Invalid target_position format, expected 'x,y,z'" } }
+		target = Vector3(float(parts[0]), float(parts[1]), float(parts[2]))
 	agent.target_position = target
 	return { "result": { "navigating": true, "target": target_pos_str } }
 
@@ -474,6 +489,14 @@ func stop_recording(params: Dictionary) -> Dictionary:
 func replay_recording(params: Dictionary) -> Dictionary:
 	print("[MCP] game.replay_recording: frames=%d" % params.get("data", []).size())
 	var data = params.get("data", [])
+	if data is Dictionary:
+		var frames = data.get("frames", data.get("events", []))
+		if frames is Array:
+			data = frames
+		else:
+			data = []
+	if not (data is Array):
+		data = []
 	if data.size() == 0:
 		return { "error": { "code": ERR_NO_RECORDING_DATA, "message": "No recording data provided" } }
 

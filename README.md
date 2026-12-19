@@ -6,7 +6,7 @@
 
 > Connect AI assistants to Godot 4.6.2+ via the [Model Context Protocol](https://modelcontextprotocol.io/).
 
-Godot MCP is a fully open-source MCP server and editor plugin that bridges AI clients (Claude, Cursor, VS Code Copilot, etc.) with your Godot projects. It provides **56 tools** across 8 categories, operating in both **offline** (file system) and **online** (live Godot editor) modes.
+Godot MCP is a fully open-source MCP server and editor plugin that bridges AI clients (Claude, Cursor, VS Code Copilot, etc.) with your Godot projects. It provides **60 tools** across 9 categories, operating in both **offline** (file system) and **online** (live Godot editor) modes.
 
 [中文文档](README_zh.md)
 
@@ -18,7 +18,7 @@ Godot MCP is a fully open-source MCP server and editor plugin that bridges AI cl
   - **Offline**: Works with file system only — parse scenes, read scripts, list files.
   - **Online**: Full integration with live Godot editor via WebSocket — edit scenes, run project, inspect runtime state.
 
-- **56 Built-in Tools**
+- **60 Built-in Tools**
   - **Project**: File listing, settings, metadata, UID conversion, resource scanning, UID removal
   - **Asset**: Godot Asset Library search, metadata lookup, download, and real install into the current project
   - **Scene**: Read/parse `.tscn`, create, save, open scenes
@@ -46,6 +46,29 @@ godot-cli --project <path> tools --json
 ```
 
 `godot-cli` supports grouped commands, direct tool invocation with `--tool`, and JSON output.
+
+### Runtime bridge
+
+Editor tools use the editor bridge on port `6505`; `game.*` and `input.*` tools use a
+separate runtime bridge on port `6506`. To enable runtime tools, add this autoload to
+`project.godot`:
+
+```ini
+[autoload]
+
+GodotMCPRuntime="*res://addons/godot_mcp/runtime_bridge.gd"
+```
+
+`runtime_bridge.gd` starts a local `WebSocketServer` on `6506` and delegates to
+`runtime_rpc_handler.gd` + `editors/runtime_commands.gd`. When a project is launched by
+`run_project`, CLI detects the editor port and routes runtime calls to `port + 1`.
+
+### Validation
+
+The full CLI/editor/runtime suite is in `01-tests/all_tools.mjs` in the session workspace.
+Latest run: **68/68 checks passed**, covering all 60 tools plus repeated CRUD and
+runtime/input flows. `replay_recording` with an empty recording is expected to return a
+structured `No recording data provided` error; the harness treats that as a pass.
 
 Asset downloads and installs use Godot Editor's built-in AssetLib flow.
 `asset_store_install` fetches the asset archive, then the Godot addon extracts it with

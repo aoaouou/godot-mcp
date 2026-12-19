@@ -1,4 +1,4 @@
-import type { GodotBridge } from '../godot-bridge.js';
+import { GodotBridge } from '../godot-bridge.js';
 import type { Config } from '../config.js';
 import { mcpLog, formatArgs } from './log.js';
 import { readFileTool, writeFileTool } from './file.js';
@@ -33,6 +33,22 @@ export interface ToolDefinition {
 
 export function buildToolRegistry(config: Config, bridge: GodotBridge): ToolDefinition[] {
   const projectRoot = config.project_path;
+
+  // Route game.* and input.* calls to a dedicated runtime bridge hosted by the
+  // running game on port + 1. Editor calls keep using the original bridge.
+  const gameBridge = new GodotBridge(config.port + 1);
+  gameBridge.connect().catch(() => undefined);
+  (bridge as GodotBridge & { __gameBridge?: GodotBridge }).__gameBridge = gameBridge;
+  const editorCall = bridge.call.bind(bridge);
+  bridge.call = async (method: string, params: Record<string, unknown>, timeoutMs = 30000) => {
+    if (method.startsWith('game.') || method.startsWith('input.')) {
+      if (!gameBridge.isConnected) {
+        throw new Error('Godot game runtime is not connected. Run the project with the Godot MCP runtime autoload enabled.');
+      }
+      return await gameBridge.call(method, params, timeoutMs);
+    }
+    return await editorCall(method, params, timeoutMs);
+  };
 
   const tools: ToolDefinition[] = [
     {

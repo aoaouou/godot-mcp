@@ -86,7 +86,7 @@ function validateRequired(obj: Record<string, unknown>, ...fields: string[]): vo
 
 export async function addNode(args: AddNodeArgs, projectRoot: string, bridge: GodotBridge): Promise<AddNodeResult> {
   if (!bridge.isConnected) {
-    return { added: false, offline: true, message: 'add_node requires Godot editor to be running with the Godot MCP plugin enabled.' };
+    throw new Error('add_node requires Godot editor to be running with the Godot MCP plugin enabled.');
   }
   validateRequired(args as unknown as Record<string, unknown>, 'scene_path', 'parent_path', 'node_type', 'node_name');
   await bridge.call('scene.open', { scene_path: args.scene_path } as Record<string, unknown>);
@@ -107,7 +107,7 @@ export interface RemoveNodeResult {
 
 export async function removeNode(args: RemoveNodeArgs, projectRoot: string, bridge: GodotBridge): Promise<RemoveNodeResult> {
   if (!bridge.isConnected) {
-    return { removed: false, offline: true, message: 'remove_node requires Godot editor to be running with the Godot MCP plugin enabled.' };
+    throw new Error('remove_node requires Godot editor to be running with the Godot MCP plugin enabled.');
   }
   validateRequired(args as unknown as Record<string, unknown>, 'scene_path', 'node_path');
   await bridge.call('scene.open', { scene_path: args.scene_path } as Record<string, unknown>);
@@ -130,7 +130,7 @@ export interface UpdatePropertyResult {
 
 export async function updateProperty(args: UpdatePropertyArgs, projectRoot: string, bridge: GodotBridge): Promise<UpdatePropertyResult> {
   if (!bridge.isConnected) {
-    return { updated: false, offline: true, message: 'update_property requires Godot editor to be running with the Godot MCP plugin enabled.' };
+    throw new Error('update_property requires Godot editor to be running with the Godot MCP plugin enabled.');
   }
   validateRequired(args as unknown as Record<string, unknown>, 'scene_path', 'node_path', 'property', 'value');
   await bridge.call('scene.open', { scene_path: args.scene_path } as Record<string, unknown>);
@@ -151,7 +151,7 @@ export interface DuplicateNodeResult {
 
 export async function duplicateNode(args: DuplicateNodeArgs, projectRoot: string, bridge: GodotBridge): Promise<DuplicateNodeResult> {
   if (!bridge.isConnected) {
-    return { duplicated: false, message: 'duplicate_node requires Godot editor to be running with the Godot MCP plugin enabled.' };
+    throw new Error('duplicate_node requires Godot editor to be running with the Godot MCP plugin enabled.');
   }
   validateRequired(args as unknown as Record<string, unknown>, 'scene_path', 'node_path', 'new_name');
   await bridge.call('scene.open', { scene_path: args.scene_path } as Record<string, unknown>);
@@ -172,7 +172,7 @@ export interface MoveNodeResult {
 
 export async function moveNode(args: MoveNodeArgs, projectRoot: string, bridge: GodotBridge): Promise<MoveNodeResult> {
   if (!bridge.isConnected) {
-    return { moved: false, message: 'move_node requires Godot editor to be running with the Godot MCP plugin enabled.' };
+    throw new Error('move_node requires Godot editor to be running with the Godot MCP plugin enabled.');
   }
   validateRequired(args as unknown as Record<string, unknown>, 'scene_path', 'node_path', 'new_parent_path');
   await bridge.call('scene.open', { scene_path: args.scene_path } as Record<string, unknown>);
@@ -195,7 +195,7 @@ export interface ConnectSignalResult {
 
 export async function connectSignal(args: ConnectSignalArgs, projectRoot: string, bridge: GodotBridge): Promise<ConnectSignalResult> {
   if (!bridge.isConnected) {
-    return { connected: false, message: 'connect_signal requires Godot editor to be running with the Godot MCP plugin enabled.' };
+    throw new Error('connect_signal requires Godot editor to be running with the Godot MCP plugin enabled.');
   }
   validateRequired(args as unknown as Record<string, unknown>, 'scene_path', 'node_path', 'signal', 'target_path', 'method');
   await bridge.call('node.connect_signal', { node_path: args.node_path, signal: args.signal, target_path: args.target_path, method: args.method } as Record<string, unknown>);
@@ -217,7 +217,7 @@ export interface DisconnectSignalResult {
 
 export async function disconnectSignal(args: DisconnectSignalArgs, projectRoot: string, bridge: GodotBridge): Promise<DisconnectSignalResult> {
   if (!bridge.isConnected) {
-    return { disconnected: false, message: 'disconnect_signal requires Godot editor to be running with the Godot MCP plugin enabled.' };
+    throw new Error('disconnect_signal requires Godot editor to be running with the Godot MCP plugin enabled.');
   }
   validateRequired(args as unknown as Record<string, unknown>, 'scene_path', 'node_path', 'signal', 'target_path', 'method');
   await bridge.call('node.disconnect_signal', { node_path: args.node_path, signal: args.signal, target_path: args.target_path, method: args.method } as Record<string, unknown>);
@@ -256,7 +256,7 @@ export interface SetNodeGroupsResult {
 
 export async function setNodeGroups(args: SetNodeGroupsArgs, projectRoot: string, bridge: GodotBridge): Promise<SetNodeGroupsResult> {
   if (!bridge.isConnected) {
-    return { success: false, message: 'set_node_groups requires Godot editor to be running with the Godot MCP plugin enabled.' };
+    throw new Error('set_node_groups requires Godot editor to be running with the Godot MCP plugin enabled.');
   }
   validateRequired(args as unknown as Record<string, unknown>, 'scene_path', 'node_path');
   await bridge.call('node.set_groups', { node_path: args.node_path, add_to_groups: args.add_to_groups, remove_from_groups: args.remove_from_groups } as Record<string, unknown>);
@@ -293,7 +293,7 @@ export interface RenameNodeResult {
 
 export async function renameNode(args: RenameNodeArgs, projectRoot: string, bridge: GodotBridge): Promise<RenameNodeResult> {
   if (!bridge.isConnected) {
-    return { renamed: false, message: 'rename_node requires Godot editor to be running with the Godot MCP plugin enabled.' };
+    throw new Error('rename_node requires Godot editor to be running with the Godot MCP plugin enabled.');
   }
   validateRequired(args as unknown as Record<string, unknown>, 'scene_path', 'node_path', 'new_name');
   await bridge.call('scene.open', { scene_path: args.scene_path } as Record<string, unknown>);
